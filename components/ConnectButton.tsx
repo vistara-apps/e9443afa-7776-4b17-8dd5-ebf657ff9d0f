@@ -1,20 +1,15 @@
 'use client';
 
-import { useMiniKit } from '@coinbase/minikit';
-import { useAuthenticate } from '@coinbase/onchainkit/minikit';
 import { User } from 'lucide-react';
 
 export function ConnectButton() {
-  const { context } = useMiniKit();
-  const { user } = useAuthenticate();
-
-  // Use context for UI hints only
-  const displayName = context?.user?.displayName ?? 'Connect';
-  const isConnected = !!user;
+  // For now, just show a simple connect button without wallet functionality
+  const isConnected = false;
+  const displayName = 'Connect';
 
   if (isConnected) {
     return (
-      <div className="flex items-center space-x-2 px-4 py-2 bg-accent/10 text-accent rounded-lg">
+      <div className="flex items-center space-x-2 px-4 py-2 bg-blue-100 text-blue-600 rounded-lg">
         <User className="w-4 h-4" />
         <span className="text-sm font-medium">{displayName}</span>
       </div>
@@ -22,7 +17,7 @@ export function ConnectButton() {
   }
 
   return (
-    <button className="btn-primary text-sm">
+    <button className="bg-blue-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-blue-700 transition-colors duration-200 text-sm">
       Connect Wallet
     </button>
   );

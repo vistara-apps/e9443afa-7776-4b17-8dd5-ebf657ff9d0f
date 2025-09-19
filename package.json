@@ -9,9 +9,8 @@
     "lint": "next lint"
   },
   "dependencies": {
-    "@coinbase/minikit": "^0.1.0",
     "@coinbase/onchainkit": "^0.31.0",
-    "next": "15.0.0",
+    "next": "14.2.15",
     "react": "^18.3.0",
     "react-dom": "^18.3.0",
     "typescript": "^5.0.0",
@@ -24,10 +23,12 @@
     "lucide-react": "^0.400.0",
     "clsx": "^2.1.0",
     "pino-pretty": "^11.0.0",
-    "openai": "^4.0.0"
+    "openai": "^4.0.0",
+    "viem": "^2.17.11",
+    "wagmi": "^2.17.0"
   },
   "devDependencies": {
     "eslint": "^8.0.0",
-    "eslint-config-next": "15.0.0"
+    "eslint-config-next": "14.2.15"
   }
 }

@@ -32,7 +32,7 @@ export function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
       {/* Menu */}
       <div
         className={cn(
-          'absolute top-16 left-0 right-0 bg-surface border-b border-gray-200 shadow-lg transition-transform duration-300',
+          'absolute top-16 left-0 right-0 bg-white border-b border-gray-200 shadow-lg transition-transform duration-300',
           isOpen ? 'translate-y-0' : '-translate-y-full'
         )}
       >
@@ -42,7 +42,7 @@ export function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
               key={item.href}
               href={item.href}
               onClick={onClose}
-              className="block text-text-primary hover:text-primary transition-colors duration-200 py-2"
+              className="block text-gray-900 hover:text-blue-600 transition-colors duration-200 py-2"
             >
               {item.label}
             </Link>

@@ -12,9 +12,9 @@ interface AppShellProps {
 export function AppShell({ children, variant = 'default' }: AppShellProps) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-  const shellClasses = variant === 'glass' 
-    ? 'min-h-screen bg-bg/80 backdrop-blur-sm'
-    : 'min-h-screen bg-bg';
+  const shellClasses = variant === 'glass'
+    ? 'min-h-screen bg-white/80 backdrop-blur-sm'
+    : 'min-h-screen bg-white';
 
   return (
     <div className={shellClasses}>
