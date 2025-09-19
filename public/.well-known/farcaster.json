@@ -1,0 +1,30 @@
+{
+  "accountAssociation": {
+    "header": "",
+    "payload": "",
+    "signature": ""
+  },
+  "frame": {
+    "version": "1",
+    "name": "PitchBridge",
+    "subtitle": "Built with Zara",
+    "description": "PitchBridge is a Base Mini App built with Zara.",
+    "iconUrl": "https://0co.to/images/zara-2.png",
+    "homeUrl": "https://e9443afa77764b178dd5ebf657ff9d0f-xf87.vercel.app",
+    "splashImageUrl": "https://e9443afa77764b178dd5ebf657ff9d0f-xf87.vercel.app/splash.png",
+    "splashBackgroundColor": "#000000",
+    "heroImageUrl": "https://e9443afa77764b178dd5ebf657ff9d0f-xf87.vercel.app/image.png",
+    "tagline": "PitchBridge",
+    "screenshotUrls": [
+      "https://e9443afa77764b178dd5ebf657ff9d0f-xf87.vercel.app/screenshot.png",
+      "https://e9443afa77764b178dd5ebf657ff9d0f-xf87.vercel.app/screenshot.png"
+    ],
+    "primaryCategory": "social",
+    "tags": [
+      "base",
+      "miniapp",
+      "onchainkit"
+    ],
+    "webhookUrl": "https://e9443afa77764b178dd5ebf657ff9d0f-xf87.vercel.app/api/webhook"
+  }
+}
