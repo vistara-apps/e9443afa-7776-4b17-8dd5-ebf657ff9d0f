@@ -1,36 +1,21 @@
 'use client';
 
 import { useState } from 'react';
-import { Brain, TrendingUp, AlertTriangle, CheckCircle, Lightbulb } from 'lucide-react';
+import { Brain, TrendingUp, AlertTriangle, CheckCircle, Lightbulb, Send, FileText } from 'lucide-react';
 import { AIFeedback } from '@/lib/types';
 
 interface AIReviewPanelProps {
   variant?: 'suggestions' | 'analysis';
+  userId?: string;
 }
 
-export function AIReviewPanel({ variant = 'suggestions' }: AIReviewPanelProps) {
-  const [feedback] = useState<AIFeedback>({
-    clarity: 85,
-    persuasiveness: 72,
-    completeness: 90,
-    suggestions: [
-      'Consider adding more specific market size data with credible sources',
-      'Strengthen your competitive analysis by highlighting unique differentiators',
-      'Include more detailed financial projections for the next 3 years',
-      'Add customer testimonials or case studies to demonstrate traction',
-    ],
-    concerns: [
-      'Revenue model could be explained more clearly',
-      'Team section lacks relevant experience details',
-      'Go-to-market strategy seems too broad',
-    ],
-    strengths: [
-      'Clear problem statement with strong market validation',
-      'Impressive early traction metrics',
-      'Strong technical team with relevant expertise',
-      'Realistic funding ask and use of funds',
-    ],
-  });
+export function AIReviewPanel({ variant = 'suggestions', userId }: AIReviewPanelProps) {
+  const [feedback, setFeedback] = useState<AIFeedback | null>(null);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [pitchText, setPitchText] = useState('');
+  const [pitchDeckUrl, setPitchDeckUrl] = useState('');
+  const [industry, setIndustry] = useState('');
+  const [stage, setStage] = useState('');
 
   const getScoreColor = (score: number) => {
     if (score >= 80) return 'text-green-600';
@@ -44,12 +29,147 @@ export function AIReviewPanel({ variant = 'suggestions' }: AIReviewPanelProps) {
     return 'bg-red-100';
   };
 
+  const handleAnalyzePitch = async () => {
+    if (!pitchText && !pitchDeckUrl) {
+      alert('Please provide either pitch text or a pitch deck URL');
+      return;
+    }
+
+    if (!userId) {
+      alert('User not authenticated');
+      return;
+    }
+
+    setIsAnalyzing(true);
+    try {
+      const response = await fetch('/api/feedback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          pitchText,
+          pitchDeckUrl,
+          industry,
+          stage,
+          userId,
+        }),
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setFeedback(data.data.feedback);
+      } else {
+        const error = await response.json();
+        alert(`Analysis failed: ${error.error}`);
+      }
+    } catch (error) {
+      console.error('Analysis error:', error);
+      alert('Failed to analyze pitch. Please try again.');
+    } finally {
+      setIsAnalyzing(false);
+    }
+  };
+
   return (
     <div className="card">
       <div className="flex items-center mb-6">
         <Brain className="w-6 h-6 text-primary mr-2" />
-        <h2 className="text-h2 text-text-primary">AI Feedback</h2>
+        <h2 className="text-h2 text-text-primary">AI Pitch Analysis</h2>
       </div>
+
+      {/* Input Form */}
+      {!feedback && (
+        <div className="space-y-6 mb-8">
+          <div>
+            <label className="block text-sm font-medium text-text-primary mb-2">
+              Pitch Text
+            </label>
+            <textarea
+              value={pitchText}
+              onChange={(e) => setPitchText(e.target.value)}
+              rows={6}
+              className="input-field"
+              placeholder="Paste your elevator pitch or pitch deck content here..."
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-text-primary mb-2">
+              Or Pitch Deck URL
+            </label>
+            <input
+              type="url"
+              value={pitchDeckUrl}
+              onChange={(e) => setPitchDeckUrl(e.target.value)}
+              className="input-field"
+              placeholder="https://docs.google.com/presentation/..."
+            />
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-text-primary mb-2">
+                Industry
+              </label>
+              <input
+                type="text"
+                value={industry}
+                onChange={(e) => setIndustry(e.target.value)}
+                className="input-field"
+                placeholder="e.g., Fintech, Healthcare"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-text-primary mb-2">
+                Startup Stage
+              </label>
+              <select
+                value={stage}
+                onChange={(e) => setStage(e.target.value)}
+                className="input-field"
+              >
+                <option value="">Select stage</option>
+                <option value="idea">Idea</option>
+                <option value="mvp">MVP</option>
+                <option value="early">Early Stage</option>
+                <option value="growth">Growth</option>
+                <option value="scale">Scale</option>
+              </select>
+            </div>
+          </div>
+
+          <button
+            onClick={handleAnalyzePitch}
+            disabled={isAnalyzing}
+            className="btn-primary w-full flex items-center justify-center"
+          >
+            {isAnalyzing ? (
+              <>
+                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                Analyzing...
+              </>
+            ) : (
+              <>
+                <Send className="w-4 h-4 mr-2" />
+                Analyze My Pitch
+              </>
+            )}
+          </button>
+        </div>
+      )}
+
+      {/* Feedback Display */}
+      {feedback && (
+        <>
+          <div className="flex items-center justify-between mb-6">
+            <h3 className="text-lg font-semibold text-text-primary">Analysis Results</h3>
+            <button
+              onClick={() => setFeedback(null)}
+              className="btn-outline text-sm"
+            >
+              Analyze Another Pitch
+            </button>
+          </div>
 
       {/* Overall Scores */}
       <div className="grid grid-cols-3 gap-4 mb-8">

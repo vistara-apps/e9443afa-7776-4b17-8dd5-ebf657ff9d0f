@@ -6,9 +6,11 @@ import { Investor, Mentor } from '@/lib/types';
 interface MatchCardProps {
   variant: 'investor' | 'mentor';
   data: Investor | Mentor;
+  matchScore?: number;
+  matchReasons?: string[];
 }
 
-export function MatchCard({ variant, data }: MatchCardProps) {
+export function MatchCard({ variant, data, matchScore, matchReasons }: MatchCardProps) {
   const isInvestor = variant === 'investor';
   const investor = isInvestor ? (data as Investor) : null;
   const mentor = !isInvestor ? (data as Mentor) : null;
@@ -44,10 +46,27 @@ export function MatchCard({ variant, data }: MatchCardProps) {
           </div>
         </div>
         
-        {/* Match Score (placeholder) */}
+        {/* Match Score */}
         <div className="text-right">
-          <div className="text-sm font-medium text-accent">95% Match</div>
-          <div className="text-xs text-text-secondary">High compatibility</div>
+          {matchScore !== undefined ? (
+            <>
+              <div className={`text-sm font-medium ${
+                matchScore >= 80 ? 'text-green-600' :
+                matchScore >= 60 ? 'text-yellow-600' : 'text-red-600'
+              }`}>
+                {matchScore}% Match
+              </div>
+              <div className="text-xs text-text-secondary">
+                {matchScore >= 80 ? 'High compatibility' :
+                 matchScore >= 60 ? 'Good fit' : 'Potential match'}
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="text-sm font-medium text-accent">New Match</div>
+              <div className="text-xs text-text-secondary">Ready to connect</div>
+            </>
+          )}
         </div>
       </div>
 
@@ -55,6 +74,21 @@ export function MatchCard({ variant, data }: MatchCardProps) {
       <p className="text-sm text-text-secondary mb-4 line-clamp-3">
         {data.bio || 'No bio available'}
       </p>
+
+      {/* Match Reasons */}
+      {matchReasons && matchReasons.length > 0 && (
+        <div className="mb-4">
+          <div className="text-xs text-text-secondary mb-2 font-medium">Why this match:</div>
+          <ul className="space-y-1">
+            {matchReasons.slice(0, 2).map((reason, index) => (
+              <li key={index} className="text-xs text-text-secondary flex items-start">
+                <div className="w-1 h-1 bg-primary rounded-full mt-2 mr-2 flex-shrink-0"></div>
+                {reason}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {/* Focus Areas */}
       <div className="mb-4">
