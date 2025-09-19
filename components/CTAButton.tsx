@@ -22,9 +22,9 @@ export function CTAButton({
   const baseClasses = 'inline-flex items-center justify-center font-semibold transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2';
   
   const variantClasses = {
-    primary: 'bg-primary text-white hover:bg-primary/90 focus:ring-primary',
-    secondary: 'bg-white text-primary border-2 border-white hover:bg-gray-50 focus:ring-white',
-    outline: 'border-2 border-white text-white hover:bg-white hover:text-primary focus:ring-white',
+    primary: 'bg-blue-600 text-white hover:bg-blue-700 focus:ring-blue-500',
+    secondary: 'bg-white text-blue-600 border-2 border-white hover:bg-gray-50 focus:ring-white',
+    outline: 'border-2 border-white text-white hover:bg-white hover:text-blue-600 focus:ring-white',
   };
   
   const sizeClasses = {
