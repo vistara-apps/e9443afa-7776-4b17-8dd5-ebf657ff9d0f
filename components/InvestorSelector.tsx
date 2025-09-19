@@ -1,72 +1,69 @@
 'use client';
 
-import { useState } from 'react';
-import { Search, Filter, MapPin, DollarSign, Building } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Search, Filter, MapPin, DollarSign, Building, RefreshCw } from 'lucide-react';
 import { MatchCard } from './MatchCard';
-import { Investor } from '@/lib/types';
+import { Investor, MatchResult } from '@/lib/types';
 
 interface InvestorSelectorProps {
   variant?: 'list' | 'filterable';
+  userId?: string;
 }
 
-export function InvestorSelector({ variant = 'filterable' }: InvestorSelectorProps) {
+export function InvestorSelector({ variant = 'filterable', userId }: InvestorSelectorProps) {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedStage, setSelectedStage] = useState('');
   const [selectedIndustry, setSelectedIndustry] = useState('');
   const [selectedRegion, setSelectedRegion] = useState('');
+  const [matches, setMatches] = useState<MatchResult[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [hasSearched, setHasSearched] = useState(false);
 
-  // Mock investor data
-  const [investors] = useState<Investor[]>([
-    {
-      investorId: '1',
-      name: 'Sarah Chen',
-      firm: 'Accel Partners',
-      investmentFocus: ['SaaS', 'Fintech', 'AI/ML'],
-      stageFocus: ['Seed', 'Series A'],
-      geographicFocus: ['North America', 'Europe'],
-      bio: 'Partner at Accel with 10+ years investing in early-stage B2B software companies.',
-      imageUrl: '/investors/sarah-chen.jpg',
-    },
-    {
-      investorId: '2',
-      name: 'Michael Rodriguez',
-      firm: 'Sequoia Capital',
-      investmentFocus: ['Healthcare', 'Biotech', 'Digital Health'],
-      stageFocus: ['Series A', 'Series B'],
-      geographicFocus: ['North America'],
-      bio: 'Healthcare-focused investor with deep expertise in digital therapeutics and medical devices.',
-      imageUrl: '/investors/michael-rodriguez.jpg',
-    },
-    {
-      investorId: '3',
-      name: 'Emily Watson',
-      firm: 'Andreessen Horowitz',
-      investmentFocus: ['Consumer', 'E-commerce', 'Social'],
-      stageFocus: ['Pre-seed', 'Seed'],
-      geographicFocus: ['Global'],
-      bio: 'Early-stage investor passionate about consumer products that create meaningful connections.',
-      imageUrl: '/investors/emily-watson.jpg',
-    },
-    {
-      investorId: '4',
-      name: 'David Kim',
-      firm: 'GV (Google Ventures)',
-      investmentFocus: ['AI/ML', 'Enterprise Software', 'Developer Tools'],
-      stageFocus: ['Seed', 'Series A', 'Series B'],
-      geographicFocus: ['North America', 'Asia Pacific'],
-      bio: 'Technical investor with background in machine learning and enterprise software.',
-      imageUrl: '/investors/david-kim.jpg',
-    },
-  ]);
+  const fetchMatches = async () => {
+    if (!userId) return;
 
-  const filteredInvestors = investors.filter((investor) => {
+    setIsLoading(true);
+    try {
+      const response = await fetch('/api/matching', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userId,
+          type: 'investors',
+          criteria: {
+            industry: selectedIndustry || undefined,
+            stage: selectedStage || undefined,
+            region: selectedRegion || undefined,
+          },
+        }),
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setMatches(data.data || []);
+        setHasSearched(true);
+      } else {
+        console.error('Failed to fetch matches');
+      }
+    } catch (error) {
+      console.error('Error fetching matches:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (userId && !hasSearched) {
+      fetchMatches();
+    }
+  }, [userId]);
+
+  // Filter matches based on search term
+  const filteredMatches = matches.filter((match) => {
+    const investor = match.investor;
     const matchesSearch = investor.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          investor.firm.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesStage = !selectedStage || investor.stageFocus.includes(selectedStage);
-    const matchesIndustry = !selectedIndustry || investor.investmentFocus.includes(selectedIndustry);
-    const matchesRegion = !selectedRegion || investor.geographicFocus.includes(selectedRegion);
-    
-    return matchesSearch && matchesStage && matchesIndustry && matchesRegion;
+    return matchesSearch;
   });
 
   return (
@@ -171,10 +168,31 @@ export function InvestorSelector({ variant = 'filterable' }: InvestorSelectorPro
         )}
       </div>
 
+      {/* Search Button */}
+      <div className="flex justify-end">
+        <button
+          onClick={fetchMatches}
+          disabled={isLoading}
+          className="btn-primary flex items-center"
+        >
+          {isLoading ? (
+            <>
+              <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+              Finding Matches...
+            </>
+          ) : (
+            <>
+              <RefreshCw className="w-4 h-4 mr-2" />
+              Find Matches
+            </>
+          )}
+        </button>
+      </div>
+
       {/* Results */}
       <div className="flex items-center justify-between">
         <h2 className="text-h2 text-text-primary">
-          {filteredInvestors.length} Matching Investors
+          {filteredMatches.length} Matching Investors
         </h2>
         <button className="btn-outline flex items-center">
           <Filter className="w-4 h-4 mr-2" />
@@ -182,19 +200,48 @@ export function InvestorSelector({ variant = 'filterable' }: InvestorSelectorPro
         </button>
       </div>
 
+      {/* Match Score Legend */}
+      {filteredMatches.length > 0 && (
+        <div className="flex items-center space-x-6 text-sm text-text-secondary">
+          <span>Match Score:</span>
+          <div className="flex items-center space-x-2">
+            <div className="w-3 h-3 bg-green-500 rounded"></div>
+            <span>High (80-100)</span>
+          </div>
+          <div className="flex items-center space-x-2">
+            <div className="w-3 h-3 bg-yellow-500 rounded"></div>
+            <span>Medium (60-79)</span>
+          </div>
+          <div className="flex items-center space-x-2">
+            <div className="w-3 h-3 bg-red-500 rounded"></div>
+            <span>Low (0-59)</span>
+          </div>
+        </div>
+      )}
+
       {/* Investor Grid */}
       <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {filteredInvestors.map((investor) => (
-          <MatchCard
-            key={investor.investorId}
-            variant="investor"
-            data={investor}
-          />
+        {filteredMatches.map((match) => (
+          <div key={match.investor.investorId} className="relative">
+            {/* Match Score Badge */}
+            <div className={`absolute -top-2 -right-2 z-10 px-2 py-1 rounded-full text-xs font-semibold text-white ${
+              match.score >= 80 ? 'bg-green-500' :
+              match.score >= 60 ? 'bg-yellow-500' : 'bg-red-500'
+            }`}>
+              {match.score}%
+            </div>
+            <MatchCard
+              variant="investor"
+              data={match.investor}
+              matchScore={match.score}
+              matchReasons={match.reasons}
+            />
+          </div>
         ))}
       </div>
 
       {/* Empty State */}
-      {filteredInvestors.length === 0 && (
+      {hasSearched && filteredMatches.length === 0 && (
         <div className="text-center py-12">
           <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
             <Search className="w-8 h-8 text-gray-400" />
@@ -214,6 +261,19 @@ export function InvestorSelector({ variant = 'filterable' }: InvestorSelectorPro
           >
             Clear All Filters
           </button>
+        </div>
+      )}
+
+      {/* Initial State */}
+      {!hasSearched && !isLoading && (
+        <div className="text-center py-12">
+          <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+            <Building className="w-8 h-8 text-primary" />
+          </div>
+          <h3 className="text-lg font-semibold text-text-primary mb-2">Find Your Perfect Investor Match</h3>
+          <p className="text-text-secondary mb-4">
+            Set your preferences above and click "Find Matches" to discover investors who align with your startup.
+          </p>
         </div>
       )}
     </div>
